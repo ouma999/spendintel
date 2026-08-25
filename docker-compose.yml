@@ -1,0 +1,9 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8000"
+    environment:
+      SPENDINTEL_DB: /app/data/spendintel.duckdb
+    volumes:
+      - ./data:/app/data

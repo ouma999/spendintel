@@ -1,0 +1,245 @@
+transaction_date,vendor,category,amount
+2026-10-02,Staples,Office,333.76
+2026-04-20,Atlassian,Software,1944.74
+2026-02-16,Microsoft,Software,356.96
+2026-04-25,Accenture,Consulting,70.77
+2026-04-24,Deloitte,Consulting,502.32
+2026-03-02,Salesforce,Software,264.6
+2026-02-22,Accenture,Consulting,558.4
+2026-02-02,Deloitte,Consulting,248.63
+2026-09-30,Deloitte,Consulting,605.12
+2026-07-05,Google Cloud,Cloud,186.64
+2026-05-05,Staples,Office,2159.78
+2026-08-18,Atlassian,Software,570.31
+2026-06-25,Staples,Office,130.84
+2026-02-09,Marriott,Travel,11.74
+2026-09-12,Accenture,Consulting,264.52
+2026-02-03,Accenture,Consulting,109.65
+2026-07-17,Atlassian,Software,873.03
+2026-11-09,Staples,Office,1303.56
+2026-07-20,Slack,Software,173.27
+2026-05-23,AWS,Cloud,155.0
+2026-08-01,Marriott,Travel,958.49
+2026-04-30,Amazon Business,Office,195.74
+2026-05-25,Slack,Software,808.09
+2026-10-17,Salesforce,Software,323.61
+2026-11-13,Staples,Office,791.95
+2026-02-23,Slack,Software,296.73
+2026-06-24,Google Cloud,Cloud,222.2
+2026-10-02,Deloitte,Consulting,83.55
+2026-04-17,Atlassian,Software,497.64
+2026-06-27,Accenture,Consulting,180.13
+2026-09-07,Accenture,Consulting,383.7
+2026-02-22,Google Cloud,Cloud,391.37
+2026-09-22,Amazon Business,Office,358.13
+2026-03-17,Salesforce,Software,2079.83
+2026-11-26,Deloitte,Consulting,758.18
+2026-07-02,Atlassian,Software,569.08
+2026-11-22,Uber,Travel,465.63
+2026-04-27,Uber,Travel,3292.47
+2026-01-15,Uber,Travel,385.28
+2026-06-26,Amazon Business,Office,105.25
+2026-04-23,Google Cloud,Cloud,1378.2
+2026-09-05,Salesforce,Software,373.34
+2026-11-26,Deloitte,Consulting,364.5
+2026-04-02,Microsoft,Software,917.93
+2026-02-13,Google Cloud,Cloud,819.64
+2026-03-16,Delta,Travel,539.9
+2026-10-08,Accenture,Consulting,611.15
+2026-03-13,Deloitte,Consulting,621.93
+2026-05-09,AWS,Cloud,819.91
+2026-06-16,Marriott,Travel,406.85
+2026-09-22,Amazon Business,Office,1820.8
+2026-01-10,AWS,Cloud,452.41
+2026-03-18,AWS,Cloud,926.6
+2026-10-12,Delta,Travel,341.9
+2026-09-05,Atlassian,Software,785.68
+2026-02-20,Microsoft,Software,222.14
+2026-02-02,Accenture,Consulting,627.18
+2026-09-20,Google Cloud,Cloud,596.11
+2026-09-02,Uber,Travel,185.46
+2026-05-13,Deloitte,Consulting,6426.04
+2026-03-04,Deloitte,Consulting,793.12
+2026-08-08,Google Cloud,Cloud,154.47
+2026-03-21,Salesforce,Software,1549.35
+2026-08-28,Staples,Office,246.92
+2026-09-07,Uber,Travel,1465.66
+2026-08-09,Uber,Travel,796.43
+2026-06-13,Accenture,Consulting,286.24
+2026-06-19,Atlassian,Software,363.57
+2026-04-28,Accenture,Consulting,412.6
+2026-03-08,Microsoft,Software,777.48
+2026-09-21,Google Cloud,Cloud,284.81
+2026-01-30,Accenture,Consulting,588.52
+2026-01-09,Marriott,Travel,1020.01
+2026-10-11,Atlassian,Software,357.81
+2026-05-03,Google Cloud,Cloud,501.81
+2026-06-09,Salesforce,Software,244.98
+2026-04-02,Staples,Office,196.22
+2026-09-21,Amazon Business,Office,627.61
+2026-09-11,AWS,Cloud,1057.36
+2026-04-21,Accenture,Consulting,1294.11
+2026-06-27,Marriott,Travel,636.73
+2026-01-29,Salesforce,Software,1267.41
+2026-05-25,Slack,Software,2777.88
+2026-04-05,Deloitte,Consulting,570.33
+2026-06-18,Marriott,Travel,355.62
+2026-01-01,Accenture,Consulting,242.79
+2026-04-13,Amazon Business,Office,149.91
+2026-02-15,Uber,Travel,679.43
+2026-06-03,Marriott,Travel,515.8
+2026-11-02,Staples,Office,826.65
+2026-05-26,Google Cloud,Cloud,852.74
+2026-09-16,Deloitte,Consulting,2451.01
+2026-01-09,Uber,Travel,1102.44
+2026-01-26,Deloitte,Consulting,274.29
+2026-02-05,Salesforce,Software,396.06
+2026-08-31,Deloitte,Consulting,540.56
+2026-04-16,Staples,Office,876.55
+2026-07-15,Uber,Travel,649.77
+2026-01-24,Slack,Software,1083.61
+2026-06-05,Deloitte,Consulting,77.95
+2026-04-22,Deloitte,Consulting,120.38
+2026-08-27,Google Cloud,Cloud,666.16
+2026-08-31,AWS,Cloud,283.32
+2026-08-19,Atlassian,Software,272.92
+2026-03-14,Amazon Business,Office,123.25
+2026-02-27,Accenture,Consulting,1234.27
+2026-07-21,Staples,Office,391.8
+2026-03-14,Salesforce,Software,357.45
+2026-06-19,Google Cloud,Cloud,316.79
+2026-03-03,Atlassian,Software,5846.07
+2026-07-19,Uber,Travel,256.52
+2026-05-21,Deloitte,Consulting,265.66
+2026-09-19,Atlassian,Software,224.6
+2026-08-08,Staples,Office,3573.26
+2026-01-26,Slack,Software,545.2
+2026-05-27,Google Cloud,Cloud,507.17
+2026-03-29,AWS,Cloud,1940.45
+2026-05-14,Google Cloud,Cloud,275.36
+2026-07-21,AWS,Cloud,186.45
+2026-09-14,Salesforce,Software,526.18
+2026-08-19,AWS,Cloud,357.49
+2026-03-31,AWS,Cloud,449.64
+2026-10-19,Staples,Office,246.96
+2026-07-31,Delta,Travel,836.61
+2026-02-01,Deloitte,Consulting,293.19
+2026-09-15,Google Cloud,Cloud,492.33
+2026-08-10,Deloitte,Consulting,230.65
+2026-08-31,Staples,Office,132.62
+2026-09-28,Accenture,Consulting,98.58
+2026-03-21,Google Cloud,Cloud,248.56
+2026-08-23,Uber,Travel,2609.71
+2026-06-05,Microsoft,Software,456.54
+2026-02-27,Uber,Travel,125.12
+2026-11-04,Microsoft,Software,197.24
+2026-05-05,Microsoft,Software,231.47
+2026-07-30,AWS,Cloud,438.37
+2026-08-04,Staples,Office,78.63
+2026-07-09,Atlassian,Software,179.28
+2026-08-04,Marriott,Travel,120.61
+2026-04-16,Amazon Business,Office,923.85
+2026-04-29,AWS,Cloud,67.05
+2026-11-09,AWS,Cloud,67.9
+2026-01-29,Delta,Travel,303.03
+2026-04-05,Deloitte,Consulting,244.62
+2026-04-05,Google Cloud,Cloud,1216.64
+2026-06-19,Accenture,Consulting,289.29
+2026-03-05,AWS,Cloud,116.7
+2026-06-08,Deloitte,Consulting,165.8
+2026-07-10,AWS,Cloud,92.89
+2026-08-31,Accenture,Consulting,176.21
+2026-07-27,Slack,Software,127.23
+2026-02-02,Slack,Software,1064.16
+2026-11-12,Accenture,Consulting,283.31
+2026-05-22,Atlassian,Software,1574.86
+2026-11-21,Staples,Office,1032.64
+2026-08-27,Microsoft,Software,754.83
+2026-01-05,Google Cloud,Cloud,115.41
+2026-06-13,Staples,Office,530.45
+2026-09-20,Google Cloud,Cloud,1345.35
+2026-02-03,Marriott,Travel,717.93
+2026-08-07,Slack,Software,461.19
+2026-02-19,Microsoft,Software,259.73
+2026-08-24,Google Cloud,Cloud,211.33
+2026-05-31,Deloitte,Consulting,556.11
+2026-05-14,Amazon Business,Office,484.44
+2026-03-20,Marriott,Travel,227.2
+2026-05-06,Staples,Office,246.34
+2026-08-26,Deloitte,Consulting,536.68
+2026-07-11,Microsoft,Software,174.84
+2026-04-10,Atlassian,Software,1098.7
+2026-11-05,Atlassian,Software,414.23
+2026-11-14,Staples,Office,75.6
+2026-01-23,Staples,Office,121.23
+2026-07-10,Marriott,Travel,1017.89
+2026-09-11,Uber,Travel,269.23
+2026-11-24,Accenture,Consulting,270.62
+2026-05-19,Deloitte,Consulting,623.91
+2026-01-27,Google Cloud,Cloud,661.5
+2026-07-06,Amazon Business,Office,347.19
+2026-01-04,Marriott,Travel,659.34
+2026-07-27,AWS,Cloud,194.77
+2026-01-08,Accenture,Consulting,372.38
+2026-02-15,Salesforce,Software,5855.86
+2026-06-28,Accenture,Consulting,659.42
+2026-02-25,Staples,Office,656.7
+2026-04-12,Google Cloud,Cloud,3270.56
+2026-11-08,Staples,Office,1133.55
+2026-03-24,AWS,Cloud,2506.2
+2026-08-31,Uber,Travel,138.87
+2026-09-23,Uber,Travel,180.27
+2026-04-09,Marriott,Travel,303.69
+2026-07-19,Microsoft,Software,617.83
+2026-06-06,Accenture,Consulting,507.87
+2026-07-08,Google Cloud,Cloud,516.37
+2026-08-17,Google Cloud,Cloud,1919.16
+2026-07-03,Accenture,Consulting,335.87
+2026-09-19,Google Cloud,Cloud,114.99
+2026-06-10,Microsoft,Software,520.63
+2026-07-13,Deloitte,Consulting,86.36
+2026-04-10,Delta,Travel,3470.4
+2026-03-26,Marriott,Travel,58.83
+2026-05-10,Delta,Travel,1748.7
+2026-08-22,Marriott,Travel,1031.01
+2026-04-17,Marriott,Travel,423.06
+2026-07-10,Accenture,Consulting,523.56
+2026-05-23,Salesforce,Software,210.57
+2026-11-22,Amazon Business,Office,98.78
+2026-02-23,Amazon Business,Office,505.43
+2026-07-12,Amazon Business,Office,772.31
+2026-08-15,Staples,Office,145.68
+2026-06-08,Delta,Travel,196.0
+2026-04-24,Accenture,Consulting,1960.44
+2026-09-20,Marriott,Travel,572.87
+2026-01-24,Staples,Office,178.23
+2026-02-24,Microsoft,Software,107.47
+2026-06-04,Accenture,Consulting,445.74
+2026-09-01,Deloitte,Consulting,104.64
+2026-02-02,Delta,Travel,771.35
+2026-05-16,Uber,Travel,906.31
+2026-06-29,Microsoft,Software,712.05
+2026-09-10,Accenture,Consulting,579.58
+2026-05-02,Delta,Travel,441.89
+2026-04-11,Delta,Travel,708.42
+2026-09-17,Marriott,Travel,108.28
+2026-11-17,AWS,Cloud,409.82
+2026-08-27,Slack,Software,4100.63
+2026-03-05,Slack,Software,127.78
+2026-10-11,Amazon Business,Office,661.66
+2026-05-01,Google Cloud,Cloud,409.67
+2026-07-19,Delta,Travel,755.47
+2026-10-02,Staples,Office,99.82
+2026-01-14,Google Cloud,Cloud,2771.97
+2026-04-19,AWS,Cloud,480.26
+2026-01-17,AWS,Cloud,461.75
+2026-01-15,Microsoft,Software,295.86
+2026-01-22,Microsoft,Software,70.79
+2026-07-06,Microsoft,Software,65.43
+2026-01-18,Uber,Travel,228.49
+2026-11-27,Atlassian,Software,385.58
+2026-01-11,Marriott,Travel,235.46
+not a date,Staples,Office,45.0
+2026-03-04,Uber,Travel,-20
+2026-05-01, aws ,cloud,
+2026-10-02,Staples,Office,333.76
