@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpendIntel · Smartlinks Ltd</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --navy:#0B2E59; --teal:#14A3A3; --slate:#4A5A6C; --bg:#F4F6F8; --line:#D5DDE5; --red:#B42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, sans-serif; background:var(--bg); color:#1A2330; }
+  header { background:var(--navy); color:#fff; padding:16px 28px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; font-weight:600; }
+  header h1 span { color:#2CC7C2; }
+  header form { display:flex; gap:8px; align-items:center; font-size:14px; }
+  button { background:var(--teal); color:#fff; border:0; border-radius:8px; padding:9px 14px; font-weight:600; cursor:pointer; }
+  main { max-width:1280px; margin:0 auto; padding:24px; display:grid; gap:20px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; }
+  .tile, .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .tile .label { font-size:13px; color:var(--slate); }
+  .tile .value { font-size:28px; font-weight:700; color:var(--navy); margin-top:4px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:20px; }
+  .card h2 { margin:0 0 12px; font-size:16px; color:var(--navy); }
+  .card p.note { margin:0 0 10px; font-size:13px; color:var(--slate); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .over { color:var(--red); font-weight:600; }
+  .ok { color:#0F7B6C; font-weight:600; }
+  .scroll { max-height:320px; overflow:auto; }
+  #msg { font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Spend<span>Intel</span> · Smartlinks Ltd</h1>
+  <form id="upload">
+    <label for="file">Load spend CSV</label>
+    <input id="file" type="file" accept=".csv" required>
+    <button type="submit">Ingest</button>
+    <span id="msg"></span>
+  </form>
+</header>
+<main>
+  <section class="tiles">
+    <div class="tile"><div class="label">Total spend</div><div class="value" id="t-total">–</div></div>
+    <div class="tile"><div class="label">Transactions</div><div class="value" id="t-tx">–</div></div>
+    <div class="tile"><div class="label">Vendors</div><div class="value" id="t-vendors">–</div></div>
+    <div class="tile"><div class="label">Flagged anomalies</div><div class="value" id="t-anom">–</div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Spend by category</h2><canvas id="c-cat" height="220"></canvas></div>
+    <div class="card"><h2>Monthly spend and 3 month forecast</h2><p class="note" id="mape"></p><canvas id="c-trend" height="200"></canvas></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Budget variance (prorated to date)</h2>
+      <table><thead><tr><th>Category</th><th class="num">Actual</th><th class="num">Budget</th><th class="num">Variance</th><th>Status</th></tr></thead><tbody id="var"></tbody></table></div>
+    <div class="card"><h2>Data quality scorecard</h2>
+      <table><thead><tr><th>Run</th><th>Source</th><th class="num">Rows in</th><th class="num">Loaded</th><th class="num">Quality</th></tr></thead><tbody id="runs"></tbody></table></div>
+  </section>
+  <section class="card"><h2>Anomalies</h2><div class="scroll">
+    <table><thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th class="num">Amount</th><th>Reason</th></tr></thead><tbody id="anoms"></tbody></table></div>
+  </section>
+</main>
+<script>
+const money = v => '$' + Number(v).toLocaleString(undefined, {maximumFractionDigits: 0});
+const get = p => fetch(p).then(r => r.json());
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let charts = {};
+function chart(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
+
+async function load() {
+  const [k, f, v, a, runs] = await Promise.all([get('/kpis'), get('/forecast'), get('/variance').catch(() => []), get('/anomalies'), get('/runs')]);
+  document.getElementById('t-total').textContent = money(k.total_spend);
+  document.getElementById('t-tx').textContent = k.transactions.toLocaleString();
+  document.getElementById('t-vendors').textContent = k.vendors;
+  document.getElementById('t-anom').textContent = a.length;
+
+  chart('c-cat', { type: 'bar', data: { labels: k.spend_by_category.map(r => r.category),
+    datasets: [{ data: k.spend_by_category.map(r => r.spend), backgroundColor: '#0B2E59' }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
+
+  if (f.history) {
+    const labels = f.history.map(r => r.month).concat(f.forecast.map(r => r.month));
+    const hist = f.history.map(r => r.total).concat(f.forecast.map(() => null));
+    const fc = f.history.map((r, i) => i === f.history.length - 1 ? r.total : null).concat(f.forecast.map(r => r.total));
+    chart('c-trend', { type: 'line', data: { labels, datasets: [
+      { label: 'Actual', data: hist, borderColor: '#0B2E59', tension: .25 },
+      { label: 'Forecast', data: fc, borderColor: '#14A3A3', borderDash: [6, 4], tension: .25 }] } });
+    document.getElementById('mape').textContent = f.holdout_mape_pct != null
+      ? `Forecast error on the last 3 known months (MAPE): ${f.holdout_mape_pct}%` : '';
+  }
+
+  document.getElementById('var').innerHTML = v.map(r => `<tr><td>${esc(r.category)}</td><td class="num">${money(r.actual)}</td>
+    <td class="num">${money(r.budget_to_date)}</td><td class="num">${money(r.variance)}</td>
+    <td class="${r.variance > 0 ? 'over' : 'ok'}">${esc(r.status)}</td></tr>`).join('');
+  document.getElementById('runs').innerHTML = runs.map(r => `<tr><td>${r.run_id}</td><td>${esc(r.source)}</td>
+    <td class="num">${r.rows_in}</td><td class="num">${r.rows_loaded}</td><td class="num">${r.quality_score}</td></tr>`).join('');
+  document.getElementById('anoms').innerHTML = a.map(r => `<tr><td>${esc(r.transaction_date)}</td><td>${esc(r.vendor)}</td>
+    <td>${esc(r.category)}</td><td class="num">${money(r.amount)}</td><td>${esc(r.reason)}</td></tr>`).join('')
+    || '<tr><td colspan="5">No anomalies flagged</td></tr>';
+}
+
+document.getElementById('upload').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fd = new FormData(); fd.append('file', document.getElementById('file').files[0]);
+  const msg = document.getElementById('msg'); msg.textContent = 'Loading…';
+  const r = await fetch('/ingest', { method: 'POST', body: fd }); const body = await r.json();
+  msg.textContent = r.ok ? `Loaded ${body.rows_loaded} rows · quality ${body.quality.score}` : (body.detail || 'Upload failed');
+  if (r.ok) load();
+});
+load();
+</script>
+</body>
+</html>
