@@ -2,21 +2,40 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import duckdb
-from fastapi import FastAPI, File, HTTPException, UploadFile
+import pandas as pd
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 
-from app import etl
+from app import anomaly, etl, forecast, stats
 
 DB_PATH = os.getenv("SPENDINTEL_DB", "data/spendintel.duckdb")
+BUDGET_PATH = os.getenv("SPENDINTEL_BUDGET", "data/sample_budget.csv")
+MAX_UPLOAD_BYTES = int(os.getenv("SPENDINTEL_MAX_UPLOAD_MB", "20")) * 1024 * 1024
+STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="SpendIntel", version="0.1.0")
+app = FastAPI(title="SpendIntel", version="0.5.0")
 
 
 def get_con() -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(DB_PATH)
     etl.init_db(con)
     return con
+
+
+def spend() -> pd.DataFrame:
+    con = get_con()
+    try:
+        return stats.load_spend(con)
+    finally:
+        con.close()
+
+
+@app.get("/", include_in_schema=False)
+def dashboard() -> FileResponse:
+    return FileResponse(STATIC / "index.html")
 
 
 @app.get("/health")
@@ -26,37 +45,57 @@ def health() -> dict:
 
 @app.post("/ingest")
 async def ingest(file: UploadFile = File(...)) -> dict:
-    if not file.filename.lower().endswith(".csv"):
+    if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only CSV files are supported")
-    data = await file.read()
+    data = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="File is larger than the upload limit")
+    if not data.strip():
+        raise HTTPException(status_code=400, detail="File is empty")
     con = get_con()
     try:
-        return etl.run_pipeline(con, data, source_name=file.filename)
+        return etl.run_pipeline(con, data, source_name=Path(file.filename).name)
     except KeyError as exc:
         raise HTTPException(status_code=422, detail=f"Missing required column: {exc}") from exc
+    except (ValueError, pd.errors.ParserError) as exc:
+        raise HTTPException(status_code=422, detail="File could not be read as CSV") from exc
     finally:
         con.close()
 
 
 @app.get("/kpis")
 def kpis() -> dict:
-    con = get_con()
-    try:
-        total, count, vendors = con.execute(
-            f"SELECT COALESCE(SUM(amount),0), COUNT(*), COUNT(DISTINCT vendor) FROM {etl.TABLE}"
-        ).fetchall()[0]
-        by_cat = con.execute(
-            f"SELECT category, ROUND(SUM(amount),2) AS spend FROM {etl.TABLE} "
-            "GROUP BY category ORDER BY spend DESC"
-        ).fetchall()
-        return {
-            "total_spend": round(total, 2),
-            "transactions": count,
-            "vendors": vendors,
-            "spend_by_category": [{"category": c, "spend": s} for c, s in by_cat],
-        }
-    finally:
-        con.close()
+    df = spend()
+    by_cat = stats.descriptive(df, "category")
+    return {
+        "total_spend": round(float(df["amount"].sum()), 2) if not df.empty else 0.0,
+        "transactions": int(len(df)),
+        "vendors": int(df["vendor"].nunique()) if not df.empty else 0,
+        "spend_by_category": [{"category": r["category"], "spend": r["total"]} for r in by_cat],
+    }
+
+
+@app.get("/stats")
+def get_stats(by: str = Query("category", pattern="^(category|vendor)$")) -> dict:
+    df = spend()
+    return {"descriptive": stats.descriptive(df, by), "monthly_trend": stats.monthly_trend(df)}
+
+
+@app.get("/variance")
+def variance() -> list[dict]:
+    if not Path(BUDGET_PATH).exists():
+        raise HTTPException(status_code=404, detail="Budget file not found")
+    return stats.budget_variance(spend(), pd.read_csv(BUDGET_PATH))
+
+
+@app.get("/anomalies")
+def anomalies() -> list[dict]:
+    return anomaly.detect(spend())
+
+
+@app.get("/forecast")
+def get_forecast(category: str | None = None, horizon: int = Query(3, ge=1, le=12)) -> dict:
+    return forecast.forecast(spend(), category=category, horizon=horizon)
 
 
 @app.get("/runs")

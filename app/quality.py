@@ -35,8 +35,9 @@ def score(df: pd.DataFrame) -> dict:
     non_null = int(df[present].notna().sum().sum()) if present else 0
     completeness = non_null / cells
 
-    dates = pd.to_datetime(df.get("transaction_date"), errors="coerce")
-    amounts = pd.to_numeric(df.get("amount"), errors="coerce")
+    empty = pd.Series(index=df.index, dtype="float64")
+    dates = pd.to_datetime(df["transaction_date"], errors="coerce") if "transaction_date" in df else empty
+    amounts = pd.to_numeric(df["amount"], errors="coerce") if "amount" in df else empty
     valid = dates.notna() & amounts.notna() & (amounts > 0)
     validity = float(valid.mean())
 

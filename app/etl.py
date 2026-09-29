@@ -67,6 +67,9 @@ def run_pipeline(con: duckdb.DuckDBPyConnection, source, source_name: str = "upl
     init_db(con)
     raw = extract(source)
     raw.columns = [c.strip().lower().replace(" ", "_") for c in raw.columns]
+    missing = [c for c in quality.REQUIRED_COLUMNS if c not in raw.columns]
+    if missing:
+        raise KeyError(", ".join(missing))
     q = quality.score(raw)
     clean = transform(raw)
     run_id = _run(con, f"SELECT COALESCE(MAX(run_id), 0) + 1 FROM {RUNS}")[0][0]
