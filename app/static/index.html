@@ -29,6 +29,7 @@
   .ok { color:#0F7B6C; font-weight:600; }
   .scroll { max-height:320px; overflow:auto; }
   #msg { font-size:13px; }
+  select { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:6px; }
 </style>
 </head>
 <body>
@@ -50,7 +51,9 @@
   </section>
   <section class="grid2">
     <div class="card"><h2>Spend by category</h2><canvas id="c-cat" height="220"></canvas></div>
-    <div class="card"><h2>Monthly spend and 3 month forecast</h2><p class="note" id="mape"></p><canvas id="c-trend" height="200"></canvas></div>
+    <div class="card"><h2>Monthly spend and 3 month forecast</h2>
+      <p class="note"><label for="fc-cat">Category </label><select id="fc-cat"><option value="">All spend</option></select>
+      <span id="mape"></span></p><canvas id="c-trend" height="200"></canvas></div>
   </section>
   <section class="grid2">
     <div class="card"><h2>Budget variance (prorated to date)</h2>
@@ -69,8 +72,30 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 let charts = {};
 function chart(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); }
 
+function drawForecast(f) {
+  const note = document.getElementById('mape');
+  if (!f.history) {
+    note.textContent = ' · ' + (f.error || 'Not enough data to forecast');
+    if (charts['c-trend']) { charts['c-trend'].destroy(); delete charts['c-trend']; }
+    return;
+  }
+  const labels = f.history.map(r => r.month).concat(f.forecast.map(r => r.month));
+  const hist = f.history.map(r => r.total).concat(f.forecast.map(() => null));
+  const fc = f.history.map((r, i) => i === f.history.length - 1 ? r.total : null).concat(f.forecast.map(r => r.total));
+  chart('c-trend', { type: 'line', data: { labels, datasets: [
+    { label: 'Actual', data: hist, borderColor: '#0B2E59', tension: .25 },
+    { label: 'Forecast', data: fc, borderColor: '#14A3A3', borderDash: [6, 4], tension: .25 }] } });
+  note.textContent = f.holdout_mape_pct != null
+    ? ` · Forecast error on the last 3 known months (MAPE): ${f.holdout_mape_pct}%` : '';
+}
+
+async function loadForecast() {
+  const cat = document.getElementById('fc-cat').value;
+  drawForecast(await get('/forecast' + (cat ? '?category=' + encodeURIComponent(cat) : '')));
+}
+
 async function load() {
-  const [k, f, v, a, runs] = await Promise.all([get('/kpis'), get('/forecast'), get('/variance').catch(() => []), get('/anomalies'), get('/runs')]);
+  const [k, v, a, runs] = await Promise.all([get('/kpis'), get('/variance').catch(() => []), get('/anomalies'), get('/runs')]);
   document.getElementById('t-total').textContent = money(k.total_spend);
   document.getElementById('t-tx').textContent = k.transactions.toLocaleString();
   document.getElementById('t-vendors').textContent = k.vendors;
@@ -80,18 +105,14 @@ async function load() {
     datasets: [{ data: k.spend_by_category.map(r => r.spend), backgroundColor: '#0B2E59' }] },
     options: { indexAxis: 'y', plugins: { legend: { display: false } } } });
 
-  if (f.history) {
-    const labels = f.history.map(r => r.month).concat(f.forecast.map(r => r.month));
-    const hist = f.history.map(r => r.total).concat(f.forecast.map(() => null));
-    const fc = f.history.map((r, i) => i === f.history.length - 1 ? r.total : null).concat(f.forecast.map(r => r.total));
-    chart('c-trend', { type: 'line', data: { labels, datasets: [
-      { label: 'Actual', data: hist, borderColor: '#0B2E59', tension: .25 },
-      { label: 'Forecast', data: fc, borderColor: '#14A3A3', borderDash: [6, 4], tension: .25 }] } });
-    document.getElementById('mape').textContent = f.holdout_mape_pct != null
-      ? `Forecast error on the last 3 known months (MAPE): ${f.holdout_mape_pct}%` : '';
-  }
+  const sel = document.getElementById('fc-cat');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">All spend</option>' + k.spend_by_category
+    .map(r => `<option value="${esc(r.category)}">${esc(r.category)}</option>`).join('');
+  sel.value = k.spend_by_category.some(r => r.category === current) ? current : '';
+  await loadForecast();
 
-  document.getElementById('var').innerHTML = v.map(r => `<tr><td>${esc(r.category)}</td><td class="num">${money(r.actual)}</td>
+  document.getElementById('var').innerHTML = (Array.isArray(v) ? v : []).map(r => `<tr><td>${esc(r.category)}</td><td class="num">${money(r.actual)}</td>
     <td class="num">${money(r.budget_to_date)}</td><td class="num">${money(r.variance)}</td>
     <td class="${r.variance > 0 ? 'over' : 'ok'}">${esc(r.status)}</td></tr>`).join('');
   document.getElementById('runs').innerHTML = runs.map(r => `<tr><td>${r.run_id}</td><td>${esc(r.source)}</td>
@@ -101,11 +122,23 @@ async function load() {
     || '<tr><td colspan="5">No anomalies flagged</td></tr>';
 }
 
+document.getElementById('fc-cat').addEventListener('change', loadForecast);
+
 document.getElementById('upload').addEventListener('submit', async e => {
   e.preventDefault();
   const fd = new FormData(); fd.append('file', document.getElementById('file').files[0]);
+  const headers = {};
+  const key = localStorage.getItem('spendintel_api_key');
+  if (key) headers['X-API-Key'] = key;
   const msg = document.getElementById('msg'); msg.textContent = 'Loading…';
-  const r = await fetch('/ingest', { method: 'POST', body: fd }); const body = await r.json();
+  let r = await fetch('/ingest', { method: 'POST', body: fd, headers });
+  if (r.status === 401) {
+    const entered = prompt('API key required to load data');
+    if (!entered) { msg.textContent = 'Upload cancelled'; return; }
+    localStorage.setItem('spendintel_api_key', entered);
+    r = await fetch('/ingest', { method: 'POST', body: fd, headers: { 'X-API-Key': entered } });
+  }
+  const body = await r.json();
   msg.textContent = r.ok ? `Loaded ${body.rows_loaded} rows · quality ${body.quality.score}` : (body.detail || 'Upload failed');
   if (r.ok) load();
 });
