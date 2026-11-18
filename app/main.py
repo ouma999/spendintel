@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from typing import Optional
 from pathlib import Path
 
 import duckdb
@@ -94,7 +95,7 @@ def anomalies() -> list[dict]:
 
 
 @app.get("/forecast")
-def get_forecast(category: str | None = None, horizon: int = Query(3, ge=1, le=12)) -> dict:
+def get_forecast(category: Optional[str] = None, horizon: int = Query(3, ge=1, le=12)) -> dict:
     return forecast.forecast(spend(), category=category, horizon=horizon)
 
 
