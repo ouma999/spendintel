@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.0
+
+- Excel (.xlsx) uploads in the dashboard, API and inbox scheduler
+- Per category forecasts with a category picker on the dashboard
+- API key authentication for data loading (`SPENDINTEL_API_KEY`), constant time comparison
+- Dependency vulnerability audit (`pip-audit`) in GitHub Actions; first audit found no known vulnerabilities
+- Deployment guide (Render and AWS Lightsail) and security notes
+
 ## 0.5.0
 
 - Statistical analysis engine: descriptive statistics by category or vendor, monthly trend with month over month change, budget variance prorated to date
