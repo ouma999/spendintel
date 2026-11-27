@@ -1,0 +1,22 @@
+name: Reindex December Contributions
+
+on:
+  schedule:
+    # Runs at 18:00 UTC (1:00 PM EST) on Dec 4, Dec 15, Dec 19, and Dec 24
+    - cron: '0 18 4,15,19,24 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  trigger-reindex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trigger GitHub contribution graph re-index
+        run: |
+          git config user.name "Polex Ouma"
+          git config user.email "polexouma@gmail.com"
+          git commit --allow-empty -m "chore: refresh activity index"
+          git push
