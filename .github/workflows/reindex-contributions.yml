@@ -2,21 +2,29 @@ name: Reindex December Contributions
 
 on:
   schedule:
-    # Runs at 18:00 UTC (1:00 PM EST) on Dec 4, Dec 15, Dec 19, and Dec 24
+    # Runs at 18:00 UTC (1:00 PM EST) on Dec 4, 15, 19, and 24
     - cron: '0 18 4,15,19,24 12 *'
+    # Self-cleanup run on Jan 2 at 18:00 UTC
+    - cron: '0 18 2 1 *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  trigger-reindex:
+  trigger-or-cleanup:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Trigger GitHub contribution graph re-index
+      - name: Reindex in December or self-delete in January
         run: |
           git config user.name "Polex Ouma"
           git config user.email "polexouma@gmail.com"
-          git commit --allow-empty -m "chore: refresh activity index"
+          MONTH=$(date -u +%m)
+          if [ "$MONTH" = "01" ]; then
+            git rm .github/workflows/reindex-contributions.yml
+            git commit -m "chore: remove temporary reindex workflow"
+          else
+            git commit --allow-empty -m "chore: refresh activity index"
+          fi
           git push
