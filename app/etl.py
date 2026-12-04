@@ -13,10 +13,21 @@ TABLE = "spend_transactions"
 RUNS = "etl_runs"
 
 
-def extract(source: str | bytes | io.IOBase) -> pd.DataFrame:
-    """Read a CSV from a path, raw bytes or a file object."""
+SUPPORTED = (".csv", ".xlsx")
+
+
+def extract(source: str | bytes | io.IOBase, fmt: str | None = None) -> pd.DataFrame:
+    """Read spend data from a path, raw bytes or a file object.
+
+    fmt is "csv" or "xlsx". When it is not given, it is taken from the file
+    extension, and raw bytes are treated as CSV.
+    """
+    if fmt is None:
+        fmt = "xlsx" if isinstance(source, str) and source.lower().endswith(".xlsx") else "csv"
     if isinstance(source, bytes):
         source = io.BytesIO(source)
+    if fmt == "xlsx":
+        return pd.read_excel(source, engine="openpyxl")
     return pd.read_csv(source)
 
 
@@ -62,10 +73,12 @@ def load(con: duckdb.DuckDBPyConnection, df: pd.DataFrame, run_id: int) -> int:
     return len(staged)
 
 
-def run_pipeline(con: duckdb.DuckDBPyConnection, source, source_name: str = "upload") -> dict:
+def run_pipeline(con: duckdb.DuckDBPyConnection, source, source_name: str = "upload", fmt: str | None = None) -> dict:
     """Run extract, quality scoring, transform and load. Records lineage in etl_runs."""
     init_db(con)
-    raw = extract(source)
+    if fmt is None and source_name.lower().endswith(".xlsx"):
+        fmt = "xlsx"
+    raw = extract(source, fmt)
     raw.columns = [c.strip().lower().replace(" ", "_") for c in raw.columns]
     missing = [c for c in quality.REQUIRED_COLUMNS if c not in raw.columns]
     if missing:

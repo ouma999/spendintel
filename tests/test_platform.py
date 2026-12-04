@@ -62,3 +62,17 @@ def test_scheduler_processes_inbox(tmp_path, monkeypatch):
     report = pd.read_csv(tmp_path / "data" / "reports" / "jan_rejected.csv")
     assert set(report["reason"]) == {"Invalid or missing date", "Amount is zero or negative"}
     assert scheduler.run_once(str(tmp_path / "s.duckdb")) == []  # inbox now empty
+
+
+def test_excel_upload(tmp_path, monkeypatch):
+    c = client_for(tmp_path, monkeypatch)
+    df = pd.DataFrame({
+        "transaction_date": ["2026-01-01", "2026-01-02"],
+        "vendor": ["AWS", "Slack"], "category": ["Cloud", "Software"], "amount": [100.0, 50.0],
+    })
+    path = tmp_path / "spend.xlsx"
+    df.to_excel(path, index=False)
+    with open(path, "rb") as f:
+        r = c.post("/ingest", files={"file": ("spend.xlsx", f, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+    assert r.status_code == 200
+    assert r.json()["rows_loaded"] == 2

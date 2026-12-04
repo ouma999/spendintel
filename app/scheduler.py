@@ -1,4 +1,4 @@
-"""Scheduled ETL: load new CSV files dropped into an inbox folder.
+"""Scheduled ETL: load new CSV or Excel files dropped into an inbox folder.
 
 Run once:          python -m app.scheduler --once
 Run every N secs:  python -m app.scheduler --interval 300
@@ -59,7 +59,7 @@ def process_file(con: duckdb.DuckDBPyConnection, path: Path) -> dict:
 
 def run_once(db_path: str = "data/spendintel.duckdb") -> list[dict]:
     INBOX.mkdir(parents=True, exist_ok=True)
-    files = sorted(INBOX.glob("*.csv"))
+    files = sorted(f for f in INBOX.iterdir() if f.suffix.lower() in etl.SUPPORTED)
     if not files:
         return []
     con = duckdb.connect(db_path)

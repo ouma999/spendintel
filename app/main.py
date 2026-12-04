@@ -46,8 +46,8 @@ def health() -> dict:
 
 @app.post("/ingest")
 async def ingest(file: UploadFile = File(...)) -> dict:
-    if not file.filename or not file.filename.lower().endswith(".csv"):
-        raise HTTPException(status_code=400, detail="Only CSV files are supported")
+    if not file.filename or not file.filename.lower().endswith(etl.SUPPORTED):
+        raise HTTPException(status_code=400, detail="Only CSV and Excel (.xlsx) files are supported")
     data = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="File is larger than the upload limit")
@@ -58,8 +58,8 @@ async def ingest(file: UploadFile = File(...)) -> dict:
         return etl.run_pipeline(con, data, source_name=Path(file.filename).name)
     except KeyError as exc:
         raise HTTPException(status_code=422, detail=f"Missing required column: {exc}") from exc
-    except (ValueError, pd.errors.ParserError) as exc:
-        raise HTTPException(status_code=422, detail="File could not be read as CSV") from exc
+    except (ValueError, pd.errors.ParserError, OSError) as exc:
+        raise HTTPException(status_code=422, detail="File could not be read as CSV or Excel") from exc
     finally:
         con.close()
 
