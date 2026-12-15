@@ -5,3 +5,7 @@ __pycache__/
 data/*.duckdb
 data/*.duckdb.wal
 .pytest_cache/
+data/inbox/
+data/processed/
+data/failed/
+data/reports/
