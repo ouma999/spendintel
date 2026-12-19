@@ -1,13 +1,14 @@
 """SpendIntel API."""
 from __future__ import annotations
 
+import hmac
 import os
-from typing import Optional
 from pathlib import Path
+from typing import Optional
 
 import duckdb
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 
 from app import anomaly, etl, forecast, stats
@@ -17,7 +18,20 @@ BUDGET_PATH = os.getenv("SPENDINTEL_BUDGET", "data/sample_budget.csv")
 MAX_UPLOAD_BYTES = int(os.getenv("SPENDINTEL_MAX_UPLOAD_MB", "20")) * 1024 * 1024
 STATIC = Path(__file__).parent / "static"
 
-app = FastAPI(title="SpendIntel", version="0.5.0")
+app = FastAPI(title="SpendIntel", version="0.6.0")
+
+
+def require_api_key(x_api_key: Optional[str] = Header(default=None)) -> None:
+    """Protect write endpoints when SPENDINTEL_API_KEY is set.
+
+    Read endpoints stay open so the dashboard works; loading data needs the key.
+    The comparison is constant time so the key cannot be guessed by timing.
+    """
+    expected = os.getenv("SPENDINTEL_API_KEY")
+    if not expected:
+        return
+    if not x_api_key or not hmac.compare_digest(x_api_key.encode(), expected.encode()):
+        raise HTTPException(status_code=401, detail="Missing or invalid API key")
 
 
 def get_con() -> duckdb.DuckDBPyConnection:
@@ -44,7 +58,7 @@ def health() -> dict:
     return {"status": "ok", "version": app.version}
 
 
-@app.post("/ingest")
+@app.post("/ingest", dependencies=[Depends(require_api_key)])
 async def ingest(file: UploadFile = File(...)) -> dict:
     if not file.filename or not file.filename.lower().endswith(etl.SUPPORTED):
         raise HTTPException(status_code=400, detail="Only CSV and Excel (.xlsx) files are supported")
